@@ -241,24 +241,12 @@ let orders = [
   }
 ];
 
-console.log(orders.length);
-console.table(orders);
-
-/* ------------------------------------------------------------
-   2. КЛАСС-КОЛЛЕКЦИЯ (MVC-модель)
-   Приватные поля: #orders
-   Приватные методы: #validateDescription, #validateDate,
-                     #validateAuthor, #findIndexById
-   ------------------------------------------------------------ */
-
 class OrderCollection {
   #orders;
 
   constructor(orders = []) {
     this.#orders = Array.isArray(orders) ? [...orders] : [];
   }
-
-  /* ---------- Приватные вспомогательные методы ---------- */
 
   #validateDescription(desc) {
     return typeof desc === 'string' && desc.length > 0 && desc.length < 200;
@@ -276,9 +264,7 @@ class OrderCollection {
     return this.#orders.findIndex(o => o.id === id);
   }
 
-  /* ---------- Публичные методы (API) ---------- */
 
-  // Валидация объекта (по ТЗ — публичная)
   validateObj(obj) {
     if (!obj || typeof obj !== 'object') return false;
     return (
@@ -290,11 +276,9 @@ class OrderCollection {
     );
   }
 
-  // Получить массив с пагинацией, сортировкой по createdAt и фильтром
   getObjs(skip = 0, top = 10, filterConfig = {}) {
     let result = [...this.#orders];
 
-    // Фильтрация
     if (filterConfig && Object.keys(filterConfig).length > 0) {
       result = result.filter(order => {
         return Object.entries(filterConfig).every(([key, value]) => {
@@ -307,10 +291,8 @@ class OrderCollection {
       });
     }
 
-    // Сортировка по createdAt (по возрастанию)
     result.sort((a, b) => a.createdAt - b.createdAt);
 
-    // Пагинация
     return result.slice(skip, skip + top);
   }
 
@@ -330,7 +312,6 @@ class OrderCollection {
     const index = this.#findIndexById(id);
     if (index === -1) return false;
 
-    // Запрещено менять id, author, createdAt
     if ('id' in updates || 'author' in updates || 'createdAt' in updates) return false;
 
     const updated = { ...this.#orders[index], ...updates };
@@ -362,14 +343,8 @@ class OrderCollection {
   }
 }
 
-/* ------------------------------------------------------------
-   3. СВЯЗКА С ИНТЕРФЕЙСОМ (View)
-   ------------------------------------------------------------ */
-
-// Создаём глобальную коллекцию на основе данных
 const collection = new OrderCollection(orders);
 
-// Функция рендера таблицы заказов
 function renderOrders(orders) {
   const tbody = document.getElementById('orders-tbody');
   if (!tbody) return;
@@ -403,19 +378,15 @@ function renderOrders(orders) {
   });
 }
 
-// Первичный рендер при загрузке страницы
 document.addEventListener('DOMContentLoaded', () => {
-  // Рендер таблицы
   renderOrders(collection.getObjs(0, 100));
 
-  // Обработчик просмотра заказа
   document.getElementById('orders-tbody').addEventListener('click', (e) => {
     const link = e.target.closest('a[data-id]');
     if (!link) return;
     const id = link.dataset.id;
     const order = collection.getObj(id);
     if (!order) return;
-    // Заполняем карточку просмотра
     document.getElementById('view-id').textContent = order.id;
     document.getElementById('view-pickup').textContent = order.pickupAddress || '—';
     document.getElementById('view-delivery').textContent = order.deliveryAddress || '—';
@@ -426,14 +397,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('view-date').textContent = order.createdAt.toLocaleDateString('ru-RU');
   });
 
-  // Фильтр по статусу
   document.getElementById('orders-filter-status').addEventListener('change', (e) => {
     const status = e.target.value;
     const filter = status ? { status } : {};
     renderOrders(collection.getObjs(0, 100, filter));
   });
 
-  // Поиск по адресу (фильтрация по подстроке)
   document.getElementById('orders-search').addEventListener('input', (e) => {
     const query = e.target.value.toLowerCase();
     const all = collection.getObjs(0, 100);
@@ -444,21 +413,18 @@ document.addEventListener('DOMContentLoaded', () => {
     renderOrders(filtered);
   });
 
-  // Сортировка по дате (по убыванию — свежие сверху)
   document.getElementById('orders-sort-date').addEventListener('click', () => {
     const all = collection.getObjs(0, 100);
     all.sort((a, b) => b.createdAt - a.createdAt);
     renderOrders(all);
   });
 
-  // Сортировка по номеру (по возрастанию)
   document.getElementById('orders-sort-id').addEventListener('click', () => {
     const all = collection.getObjs(0, 100);
     all.sort((a, b) => parseInt(a.id) - parseInt(b.id));
     renderOrders(all);
   });
 
-  // Форма редактирования — сохранение
   const editForm = document.getElementById('edit-order-form');
   if (editForm) {
     editForm.addEventListener('submit', (e) => {
@@ -477,49 +443,34 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-/* ------------------------------------------------------------
-   4. ПРОВЕРКА МЕТОДОВ В КОНСОЛИ (для отчёта)
-   Откройте DevTools → Console и по очереди вставьте.
-   ------------------------------------------------------------ */
-
-console.log('=== ЗАГРУЗКА ===');
 console.log('Всего заказов:', collection.size);
 console.table(collection.getObjs(0, 5));
 
-// Пагинация
 console.log('Первые 5:', collection.getObjs(0, 5));
-console.log('С 6 по 10:', collection.getObjs(5, 5));
 
-// Фильтрация
 console.log('Только business:', collection.getObjs(0, 100, { serviceType: 'business' }));
 console.log('Только completed:', collection.getObjs(0, 100, { status: 'completed' }));
 
-// Получение одного
 console.log('Заказ 1:', collection.getObj('1'));
 console.log('Заказ 999 (нет):', collection.getObj('999'));
 
-// Валидация
 console.log('Валидный:', collection.validateObj({ id: '200', description: 'Тест', createdAt: new Date(), author: 'Тест Т.Т.' }));
 console.log('Нет id:', collection.validateObj({ description: 'Тест', createdAt: new Date(), author: 'Тест Т.Т.' }));
 console.log('Пустой author:', collection.validateObj({ id: '201', description: 'Тест', createdAt: new Date(), author: '' }));
 
-// Добавление
 console.log('addObj valid:', collection.addObj({ id: '300', description: 'Новый заказ', createdAt: new Date(), author: 'Новиков Н.Н.', pickupAddress: 'A', deliveryAddress: 'B', serviceType: 'econom', status: 'new', driver: '', price: 0 }));
 console.log('addObj дубликат:', collection.addObj({ id: '1', description: 'Дубль', createdAt: new Date(), author: 'Дубль Д.Д.' }));
 
-// Редактирование
 console.log('editObj status:', collection.editObj('300', { status: 'accepted' }));
 console.log('editObj author (запрещено):', collection.editObj('300', { author: 'Другой' }));
 console.log('editObj невалидный:', collection.editObj('300', { description: '' }));
 
-// Удаление
 console.log('removeObj 300:', collection.removeObj('300'));
 console.log('removeObj 999:', collection.removeObj('999'));
 
-// addAll / clear
 collection.addAll([
-  { id: '400', description: 'Опт 1', createdAt: new Date(), author: 'А', pickupAddress: 'X', deliveryAddress: 'Y', serviceType: 'econom', status: 'new', driver: '', price: 0 },
-  { id: '401', description: 'Опт 2', createdAt: new Date(), author: 'Б', pickupAddress: 'X', deliveryAddress: 'Y', serviceType: 'econom', status: 'new', driver: '', price: 0 }
+  { id: '400', description: 'Опт 1', createdAt: new Date(), author: 'А', pickupAddress: 'X', deliveryAddress: 'Y', serviceType: 'economy', status: 'new', driver: '', price: 0 },
+  { id: '401', description: 'Опт 2', createdAt: new Date(), author: 'Б', pickupAddress: 'X', deliveryAddress: 'Y', serviceType: 'economy', status: 'new', driver: '', price: 0 }
 ]);
 console.log('После addAll размер:', collection.size);
 
