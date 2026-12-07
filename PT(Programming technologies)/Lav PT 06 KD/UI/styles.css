@@ -48,20 +48,19 @@ body {
   color: #e8d44d;
 }
 
-.main-nav .btn {
+.main-nav a.btn {
   background: #e8d44d;
-  color: #222;
+  color: #222 !important;
   font-weight: bold;
   padding: 6px 12px;
   border-radius: 3px;
   text-decoration: none;
 }
 
-.main-nav .btn:hover {
+.main-nav a.btn:hover {
   background: #d6c23c;
-  color: #222;
+  color: #222 !important;
 }
-
 .app-main {
   flex: 1 0 auto;
   max-width: 1000px;
