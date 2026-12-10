@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Такса</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="logo">Такса</div>
+    <nav class="main-nav" aria-label="Главное меню">
+      <a href="#screen-home">Главная</a>
+      <a href="#screen-order" id="nav-order">Заказать</a>
+      <a href="#screen-driver" id="nav-driver">Водителю</a>
+      <a href="#screen-admin" id="nav-admin">Администратору</a>
+      <a href="#screen-orders" id="nav-orders">Мои заказы</a>
+      <span id="user-info" class="user-info"></span>
+      <a href="#screen-login" id="nav-auth-btn" class="btn btn--small">Войти</a>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <section id="screen-home" class="screen" aria-labelledby="home-title">
+      <h1 id="home-title">Добро пожаловать в службу такси "Такса"</h1>
+      <div class="hero">
+        <p>Закажите такси за 2 минуты: эконом или бизнес-класс, детское кресло, любимая музыка — всё по вашему выбору.</p>
+        <a href="#screen-order" class="btn btn--primary" id="hero-order-btn">Заказать такси</a>
+      </div>
+    </section>
+
+    <section id="screen-login" class="screen" aria-labelledby="login-title">
+      <h2 id="login-title">Вход в систему</h2>
+      <form class="form" id="login-form" action="#" method="post" novalidate>
+        <label for="login-phone">Телефон</label>
+        <input id="login-phone" name="phone" type="tel" placeholder="+375 (29) 123-45-67" autocomplete="username" required>
+
+        <label for="login-password">Пароль</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+
+        <p class="form-message" role="alert" hidden></p>
+        <button type="submit" class="btn btn--primary">Войти</button>
+        <a class="btn btn--ghost" href="#screen-register">Зарегистрироваться</a>
+      </form>
+      <p class="note">Демо-доступ: администратор +375299191065 / admin; клиент +375291110101 / 1234; водитель +375297650101 / 1234.</p>
+    </section>
+
+    <section id="screen-register" class="screen" aria-labelledby="register-title">
+      <h2 id="register-title">Регистрация клиента</h2>
+      <form class="form" id="register-form" action="#" method="post" novalidate>
+        <label for="reg-name">ФИО</label>
+        <input id="reg-name" name="name" type="text" maxlength="60" placeholder="Иванов И.И." required>
+
+        <label for="reg-phone">Телефон</label>
+        <input id="reg-phone" name="phone" type="tel" placeholder="+375291234567" required>
+
+        <label for="reg-password">Пароль</label>
+        <input id="reg-password" name="password" type="password" autocomplete="new-password" required>
+
+        <label for="reg-password2">Повторите пароль</label>
+        <input id="reg-password2" name="password2" type="password" autocomplete="new-password" required>
+
+        <p class="form-message" role="alert" hidden></p>
+        <button type="submit" class="btn btn--primary">Зарегистрироваться</button>
+        <a class="btn btn--ghost" href="#screen-login">Уже есть аккаунт</a>
+      </form>
+    </section>
+
+    <section id="screen-order" class="screen" aria-labelledby="order-title">
+      <h2 id="order-title">Оформление заказа</h2>
+      <form class="form" id="order-form" action="#" method="post">
+        <div id="order-client-row" class="form-row" hidden>
+          <label for="order-client">Клиент</label>
+          <select id="order-client" name="clientId"></select>
+        </div>
+
+        <label for="order-pickup">Адрес подачи</label>
+        <input id="order-pickup" name="pickupAddress" type="text" maxlength="120" placeholder="Откуда забрать" required>
+
+        <label for="order-delivery">Адрес прибытия</label>
+        <input id="order-delivery" name="deliveryAddress" type="text" maxlength="120" placeholder="Куда ехать" required>
+
+        <fieldset>
+          <legend>Тип услуги</legend>
+          <label><input type="radio" name="class" value="economy" checked> Эконом</label>
+          <label><input type="radio" name="class" value="business"> Бизнес</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Дополнительные опции</legend>
+          <label><input type="checkbox" name="childseat"> Детское кресло</label>
+        </fieldset>
+
+        <fieldset id="vip-options" hidden disabled>
+          <legend>VIP-опции бизнес-класса</legend>
+          <label><input type="checkbox" name="music"> Музыка</label>
+          <label><input type="checkbox" name="movies"> Фильмы</label>
+          <label><input type="checkbox" name="drinks"> Напитки</label>
+          <label><input type="checkbox" name="snacks"> Закуски</label>
+        </fieldset>
+
+        <label for="order-pref">Предпочтение по марке авто</label>
+        <input id="order-pref" name="pref" type="text" maxlength="40" placeholder="Например, Toyota">
+
+        <p class="form-message" role="alert" hidden></p>
+        <button type="submit" class="btn btn--primary">Подтвердить заказ</button>
+        <a class="btn btn--small" href="#screen-error">Показать пример ошибки (нет водителя)</a>
+      </form>
+    </section>
+
+    <section id="screen-orders" class="screen" aria-labelledby="orders-title">
+      <h2 id="orders-title">Мои заказы</h2>
+      <p id="orders-message" class="form-message" role="status" hidden></p>
+
+      <form class="toolbar" id="orders-filter-form" role="search">
+        <input type="search" id="orders-search" name="search" placeholder="Поиск по адресу..." aria-label="Поиск по адресу">
+        <select id="orders-filter-status" name="status" aria-label="Фильтр по статусу"></select>
+        <button type="button" class="btn" id="orders-sort-date">Сортировать по дате</button>
+        <button type="button" class="btn" id="orders-sort-id">Сортировать по номеру</button>
+      </form>
+
+      <table class="data-table">
+        <thead>
+          <tr><th>№</th><th>Подача</th><th>Прибытие</th><th>Класс</th><th>Статус</th><th>Действия</th></tr>
+        </thead>
+        <tbody id="orders-tbody"></tbody>
+      </table>
+
+      <div class="load-more">
+        <button type="button" class="btn" id="orders-load-more" hidden>Показать ещё 10</button>
+        <span id="orders-counter" class="note"></span>
+      </div>
+      <p><a class="btn btn--small btn--ghost" id="orders-complaint-link" href="#screen-complaint" hidden>Подать жалобу</a></p>
+    </section>
+
+    <section id="screen-order-edit" class="screen" aria-labelledby="edit-title">
+      <h2 id="edit-title">Редактирование заказа</h2>
+      <form class="form" id="edit-order-form" novalidate>
+        <label for="edit-pickup">Адрес подачи</label>
+        <input id="edit-pickup" name="pickupAddress" type="text" maxlength="120" required>
+
+        <label for="edit-delivery">Адрес прибытия</label>
+        <input id="edit-delivery" name="deliveryAddress" type="text" maxlength="120" required>
+
+        <label for="edit-status">Статус</label>
+        <select id="edit-status" name="status">
+          <option value="new">Новый</option>
+          <option value="accepted">Принят</option>
+          <option value="in_progress">В пути</option>
+          <option value="completed">Завершён</option>
+          <option value="cancelled">Отменён</option>
+        </select>
+
+        <div id="edit-driver-row" class="form-row" hidden>
+          <label for="edit-driver">Водитель</label>
+          <select id="edit-driver" name="driverId"></select>
+        </div>
+
+        <p class="form-message" role="alert" hidden></p>
+        <button type="submit" class="btn btn--primary">Сохранить</button>
+        <a class="btn btn--ghost" href="#screen-orders">Отмена</a>
+      </form>
+    </section>
+
+    <section id="screen-error" class="screen screen--error" aria-labelledby="error-title">
+      <h2 id="error-title">Ошибка</h2>
+      <p class="error-message">Свободных водителей в вашем районе не найдено. Попробуйте позже или выберите другой класс.</p>
+      <a href="#screen-order" class="btn btn--primary">Вернуться к заказу</a>
+    </section>
+
+    <section id="screen-driver" class="screen" aria-labelledby="driver-title">
+      <h2 id="driver-title">Заказы для водителя</h2>
+      <p id="driver-message" class="form-message" role="status" hidden></p>
+      <h3>Новые заказы</h3>
+      <ul class="orders-list" id="driver-new-list"></ul>
+      <h3>Мои текущие заказы</h3>
+      <ul class="orders-list" id="driver-active-list"></ul>
+    </section>
+
+    <section id="screen-admin" class="screen" aria-labelledby="admin-title">
+      <h2 id="admin-title">Панель администратора</h2>
+
+      <h3>Пользователи</h3>
+      <p id="users-message" class="form-message" role="status" hidden></p>
+      <form class="toolbar" id="users-filter-form" role="search">
+        <input type="search" name="search" placeholder="Поиск по ФИО или телефону..." aria-label="Поиск пользователей">
+        <select name="role" aria-label="Фильтр по роли">
+          <option value="">Все роли</option>
+          <option value="client">Клиенты</option>
+          <option value="driver">Водители</option>
+        </select>
+        <a class="btn" id="users-add-btn" href="#screen-user-form">Добавить пользователя</a>
+        <button type="button" class="btn" id="users-sort-name">Сортировать по ФИО</button>
+      </form>
+
+      <table class="data-table">
+        <thead><tr><th>Код</th><th>ФИО</th><th>Роль</th><th>Телефон</th><th>Действия</th></tr></thead>
+        <tbody id="admin-users-tbody"></tbody>
+      </table>
+      <div class="load-more">
+        <button type="button" class="btn" id="users-load-more" hidden>Показать ещё 10</button>
+        <span id="users-counter" class="note"></span>
+      </div>
+
+      <h3>Статистика</h3>
+      <form class="toolbar" id="stats-form">
+        <label for="stat-from">С</label><input id="stat-from" name="from" type="date">
+        <label for="stat-to">По</label><input id="stat-to" name="to" type="date">
+        <button type="submit" class="btn btn--primary">Показать отчёт</button>
+        <span class="form-message" role="alert" hidden></span>
+      </form>
+      <ul class="stats-list"></ul>
+
+      <h3>Жалобы</h3>
+      <table class="data-table">
+        <thead><tr><th>Код</th><th>Заказ</th><th>Автор</th><th>Дата</th><th>Текст</th></tr></thead>
+        <tbody id="complaints-tbody"></tbody>
+      </table>
+
+      <p><button type="button" class="btn btn--small btn--ghost" id="reset-data-btn">Сбросить данные к начальным</button></p>
+    </section>
+
+    <section id="screen-user-form" class="screen" aria-labelledby="user-form-title">
+      <h2 id="user-form-title">Новый пользователь</h2>
+      <form class="form" id="user-form" novalidate>
+        <label for="uf-role">Роль</label>
+        <select id="uf-role" name="role">
+          <option value="client">Клиент</option>
+          <option value="driver">Водитель</option>
+        </select>
+
+        <label for="uf-name">ФИО</label>
+        <input id="uf-name" name="name" type="text" maxlength="60" required>
+
+        <label for="uf-phone">Телефон</label>
+        <input id="uf-phone" name="phone" type="tel" placeholder="+375291234567" required>
+
+        <label for="uf-password">Пароль</label>
+        <input id="uf-password" name="password" type="password" autocomplete="new-password">
+        <span id="uf-password-hint" class="note" hidden>Оставьте пустым, чтобы не менять пароль.</span>
+
+        <fieldset id="driver-fields" hidden disabled>
+          <legend>Данные водителя</legend>
+          <label for="uf-model">Марка автомобиля</label>
+          <input id="uf-model" name="carModel" type="text" maxlength="40">
+          <label for="uf-rating">Рейтинг (0–5)</label>
+          <input id="uf-rating" name="rating" type="number" min="0" max="5" step="0.1" value="5">
+          <label for="uf-mileage">Пробег, км</label>
+          <input id="uf-mileage" name="mileage" type="number" min="0" step="1" value="0">
+          <label for="uf-carstatus">Статус автомобиля</label>
+          <select id="uf-carstatus" name="carStatus">
+            <option value="free">Свободен</option>
+            <option value="busy">Занят</option>
+            <option value="booked">Забронирован</option>
+          </select>
+        </fieldset>
+
+        <p class="form-message" role="alert" hidden></p>
+        <button type="submit" class="btn btn--primary">Сохранить</button>
+        <a class="btn btn--ghost" href="#screen-admin">Отмена</a>
+      </form>
+    </section>
+
+    <section id="screen-complaint" class="screen" aria-labelledby="complaint-title">
+      <h2 id="complaint-title">Подача жалобы</h2>
+      <form class="form" id="complaint-form" action="#" method="post" novalidate>
+        <label for="complaint-order">Номер заказа</label>
+        <input id="complaint-order" name="orderId" type="text" required>
+
+        <label for="complaint-text">Текст жалобы</label>
+        <textarea id="complaint-text" name="text" rows="4" maxlength="1000" required></textarea>
+
+        <p class="form-message" role="alert" hidden></p>
+        <button type="submit" class="btn btn--primary">Отправить</button>
+        <a class="btn btn--ghost" href="#screen-orders">Отмена</a>
+      </form>
+    </section>
+
+    <section id="screen-order-view" class="screen" aria-labelledby="view-title">
+      <h2 id="view-title">Просмотр заказа</h2>
+      <dl class="order-details">
+        <dt>Номер заказа</dt><dd id="view-id">—</dd>
+        <dt>Клиент</dt><dd id="view-client">—</dd>
+        <dt>Адрес подачи</dt><dd id="view-pickup">—</dd>
+        <dt>Адрес прибытия</dt><dd id="view-delivery">—</dd>
+        <dt>Класс</dt><dd id="view-class">—</dd>
+        <dt>Опции</dt><dd id="view-options">—</dd>
+        <dt>Статус</dt><dd id="view-status">—</dd>
+        <dt>Водитель</dt><dd id="view-driver">—</dd>
+        <dt>Стоимость</dt><dd id="view-price">—</dd>
+        <dt>Дата создания</dt><dd id="view-date">—</dd>
+      </dl>
+      <a class="btn btn--ghost" href="#screen-orders">← Назад к списку</a>
+      <a class="btn btn--ghost" id="view-complaint-link" href="#screen-complaint" hidden>Подать жалобу</a>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>2026 Такса. Все права защищены.</p>
+    <p>Телефон поддержки: +375 (29) 919-10-65</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
