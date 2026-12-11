@@ -1,7 +1,6 @@
 (function () {
 'use strict';
 
-/* ===== Начальные данные (попадают в localStorage при первом запуске) ===== */
 let orders = [
   {
     id: '1',
@@ -310,9 +309,7 @@ let drivers = [
   { id: 'd20', name: 'Давыдов С.М.', phone: '+375297650120', carModel: 'Kia K5', rating: 4.8, mileage: 415, carStatus: 'free', password: '1234', createdAt: new Date('2026-10-20T09:00:00') }
 ];
 
-/* =====================================================================
-   Утилиты и localStorage
-   ===================================================================== */
+
 const STORAGE_KEYS = Object.freeze({
   clients: 'taxi.clients',
   drivers: 'taxi.drivers',
@@ -370,9 +367,6 @@ function compareValues(a, b, field) {
   return 0;
 }
 
-/* =====================================================================
-   Модель
-   ===================================================================== */
 class BaseCollection {
   #items;
   #storageKey;
@@ -390,7 +384,6 @@ class BaseCollection {
     return this.#items.findIndex(item => item.id === id);
   }
 
-  /** Текст, по которому работает фильтр `search` (переопределяется в потомках). */
   _searchText() {
     return '';
   }
@@ -415,18 +408,11 @@ class BaseCollection {
     return Boolean(obj && typeof obj === 'object' && typeof obj.id === 'string' && obj.id.trim() !== '');
   }
 
-  /* ---------- localStorage ---------- */
-
-  /** Сохраняет текущее состояние коллекции в localStorage. */
   save() {
     if (!this.#storageKey) return false;
     return storage.write(this.#storageKey, this.#items);
   }
 
-  /**
-   * Восстанавливает коллекцию из localStorage (вызывается один раз на старте).
-   * Если хранилище пусто — записывает в него начальный набор и возвращает false.
-   */
   restore() {
     if (!this.#storageKey) return false;
     const stored = storage.read(this.#storageKey);
@@ -437,8 +423,6 @@ class BaseCollection {
     this.#items = stored.map(reviveDates).filter(item => this.validateObj(item));
     return true;
   }
-
-  /* ---------- CRUD ---------- */
 
   getObjs(skip = 0, top = 10, filterConfig = {}, sortConfig = { field: 'createdAt', order: 'asc' }) {
     if (typeof skip !== 'number' || skip < 0 || typeof top !== 'number' || top < 0) return [];
@@ -499,7 +483,6 @@ class BaseCollection {
     return true;
   }
 
-  /** Возвращает элементы, которые не удалось добавить. */
   addAll(list) {
     if (!Array.isArray(list)) return [];
     const failed = list.filter(item => !this.#push(item));
@@ -628,7 +611,6 @@ const driverCollection = new DriverCollection(drivers, STORAGE_KEYS.drivers);
 const orderCollection = new OrderCollection(orders, clientCollection, driverCollection, STORAGE_KEYS.orders);
 const complaintCollection = new ComplaintCollection([], STORAGE_KEYS.complaints);
 
-/* Администратор не хранится в коллекциях клиентов/водителей. */
 const ADMIN_ACCOUNT = Object.freeze({
   id: 'admin1',
   name: 'Администратор',
@@ -637,7 +619,6 @@ const ADMIN_ACCOUNT = Object.freeze({
   password: 'admin'
 });
 
-/* Права доступа к заказу — общие для представления и контроллера. */
 function canModifyOrder(order, user) {
   if (!user || !order) return false;
   if (order.status !== 'new' && order.status !== 'accepted') return false;
@@ -667,10 +648,6 @@ function calcPrice(serviceType, options = {}) {
   return Math.round(price * 100) / 100;
 }
 
-/* =====================================================================
-   Представление (View)
-   Весь пользовательский текст вставляется через textContent — без innerHTML.
-   ===================================================================== */
 let currentUser = null;
 
 function h(tag, props = {}, ...children) {
@@ -735,8 +712,6 @@ class OrderView {
     tr.append(actions);
     return tr;
   }
-
-  /* ---------- Заказы ---------- */
 
   renderOrders(ordersList) {
     if (!this.#tbody) return;
@@ -841,8 +816,6 @@ class OrderView {
     });
   }
 
-  /* ---------- Администратор ---------- */
-
   renderAdminUsers(users) {
     const tbody = this.#usersTbody;
     if (!tbody) return;
@@ -915,8 +888,6 @@ class OrderView {
     )));
   }
 
-  /* ---------- Общее ---------- */
-
   renderUserInterface(user) {
     const show = (id, visible) => {
       const el = document.getElementById(id);
@@ -953,7 +924,6 @@ class OrderView {
     });
   }
 
-  /** Кнопка «Показать ещё» и счётчик: prefix = 'orders' | 'users'. */
   setLoadMore(prefix, shown, total) {
     const btn = document.getElementById(`${prefix}-load-more`);
     const counter = document.getElementById(`${prefix}-counter`);
@@ -969,9 +939,6 @@ class OrderView {
   }
 }
 
-/* =====================================================================
-   Контроллер
-   ===================================================================== */
 const view = new OrderView('orders-tbody');
 
 const taxiApp = (function () {
@@ -995,7 +962,6 @@ const taxiApp = (function () {
   const $ = id => document.getElementById(id);
   const formMessage = (form, text, kind = 'error') => view.showMessage(form.querySelector('.form-message'), text, kind);
 
-  /* ---------- Вспомогательные ---------- */
 
   function nextId(collection, prefix = '') {
     const max = collection.getObjs(0, Infinity).reduce(
@@ -1037,8 +1003,6 @@ const taxiApp = (function () {
     return order.driverId === currentUser.id || (order.status === 'new' && !order.driverId);
   }
 
-  /* ---------- Сессия ---------- */
-
   function restoreSession() {
     const saved = storage.read(STORAGE_KEYS.session);
     if (!saved || typeof saved !== 'object') return null;
@@ -1062,7 +1026,6 @@ const taxiApp = (function () {
     onRoute();
   }
 
-  /* ---------- Заказы: выборка и отображение ---------- */
 
   function getVisibleOrders(filter = state.orders.filter, sort = state.orders.sort, skip = 0, top = Infinity) {
     if (!currentUser) return [];
@@ -1079,7 +1042,6 @@ const taxiApp = (function () {
     view.setLoadMore('orders', shown.length, full.length);
   }
 
-  /** Точечно синхронизирует строку заказа в таблице с моделью (без полной перерисовки). */
   function syncOrderRow(id) {
     const full = getVisibleOrders();
     const idx = full.findIndex(o => o.id === id);
@@ -1113,7 +1075,6 @@ const taxiApp = (function () {
       status: data.get('status') || '',
       search: String(data.get('search') || '').trim()
     };
-    // Не перерисовываем таблицу, если фильтр не изменился (иначе потеряется клик по кнопке строки).
     const prev = state.orders.filter;
     if ((prev.status || '') === next.status && (prev.search || '') === next.search) return;
     state.orders.filter = next;
@@ -1121,7 +1082,6 @@ const taxiApp = (function () {
     refreshOrders();
   }
 
-  /* ---------- Заказы: операции над моделью (API) ---------- */
 
   function getOrderDetails(orderId) {
     const order = orderCollection.getObj(orderId);
@@ -1154,7 +1114,6 @@ const taxiApp = (function () {
     return ok;
   }
 
-  /** skip/top задают видимое «окно»: таблица показывает первые skip+top записей. */
   function getObjs(skip = 0, top = PAGE_SIZE, filterConfig = {}, sortConfig = { field: 'createdAt', order: 'asc' }) {
     state.orders.filter = { ...filterConfig };
     state.orders.sort = { ...sortConfig };
@@ -1164,7 +1123,6 @@ const taxiApp = (function () {
     return getVisibleOrders(state.orders.filter, state.orders.sort, skip, top);
   }
 
-  /* ---------- Клиенты / водители (админка) ---------- */
 
   function refreshUsers() {
     const { filter, sort, loaded } = state.users;
@@ -1279,7 +1237,6 @@ const taxiApp = (function () {
     return ok;
   }
 
-  /* ---------- Маршрутизация по hash ---------- */
 
   function navigate(screen) {
     if (location.hash === `#${screen}`) onRoute();
@@ -1345,7 +1302,6 @@ const taxiApp = (function () {
     }
   }
 
-  /* ---------- Авторизация ---------- */
 
   function onLoginSubmit(e) {
     e.preventDefault();
@@ -1388,7 +1344,6 @@ const taxiApp = (function () {
     navigate('screen-order');
   }
 
-  /* ---------- Создание заказа ---------- */
 
   function syncVipOptions() {
     const form = $('order-form');
@@ -1471,7 +1426,6 @@ const taxiApp = (function () {
     navigate('screen-orders');
   }
 
-  /* ---------- Редактирование заказа ---------- */
 
   function fillEditForm(order) {
     const form = $('edit-order-form');
@@ -1535,12 +1489,11 @@ const taxiApp = (function () {
     navigate('screen-orders');
   }
 
-  /* ---------- Список заказов: делегирование ---------- */
 
   function onOrdersTableClick(e) {
     const link = e.target.closest('a[data-id]');
     if (link) {
-      state.selectedOrderId = link.dataset.id;   // переход выполнит сам href
+      state.selectedOrderId = link.dataset.id;
       return;
     }
     const delBtn = e.target.closest('button[data-delete-id]');
@@ -1553,8 +1506,6 @@ const taxiApp = (function () {
       view.showMessage($('orders-message'), ok ? `Заказ №${id} удалён.` : 'Не удалось удалить заказ.', ok ? 'success' : 'error');
     }
   }
-
-  /* ---------- Водитель ---------- */
 
   function setDriverCarStatus(driverId, carStatus) {
     driverCollection.editObj(driverId, { carStatus });
@@ -1608,7 +1559,6 @@ const taxiApp = (function () {
     renderDriverScreen();
   }
 
-  /* ---------- Администратор: пользователи ---------- */
 
   function prepareUserForm() {
     const form = $('user-form');
@@ -1726,7 +1676,6 @@ const taxiApp = (function () {
     getStats(from, to);
   }
 
-  /* ---------- Жалобы ---------- */
 
   function onComplaintSubmit(e) {
     e.preventDefault();
@@ -1758,7 +1707,6 @@ const taxiApp = (function () {
     navigate('screen-orders');
   }
 
-  /* ---------- Сброс данных ---------- */
 
   function resetData() {
     Object.values(STORAGE_KEYS).forEach(key => storage.remove(key));
@@ -1766,7 +1714,6 @@ const taxiApp = (function () {
     window.location.reload();
   }
 
-  /* ---------- Подписка на события ---------- */
 
   function bindEvents() {
     $('login-form').addEventListener('submit', onLoginSubmit);
@@ -1824,10 +1771,8 @@ const taxiApp = (function () {
     window.addEventListener('hashchange', onRoute);
   }
 
-  /* ---------- Старт ---------- */
 
   function init() {
-    // Порядок важен: заказы ссылаются на клиентов и водителей.
     [clientCollection, driverCollection, orderCollection, complaintCollection].forEach(c => c.restore());
     currentUser = restoreSession();
 
@@ -1849,7 +1794,6 @@ const taxiApp = (function () {
   };
 })();
 
-/* В глобальную область попадает единственное имя — taxiApp (для отладки из консоли). */
 window.taxiApp = taxiApp;
 
 document.addEventListener('DOMContentLoaded', taxiApp.init);
