@@ -26,14 +26,12 @@ public class ResultActivity extends AppCompatActivity {
         ivIcon = findViewById(R.id.ivIcon);
         Button btnBack = findViewById(R.id.btnBack);
 
-        // Получаем данные с первого экрана
         String resultY = getIntent().getStringExtra("RESULT_Y");
         String details = getIntent().getStringExtra("FORMULA_DETAILS");
 
         tvDetails.setText("Параметры: " + details);
         tvFinalResult.setText("y = " + resultY);
 
-        // Анимация появления и масштабирования результата
         tvFinalResult.setAlpha(0f);
         tvFinalResult.setScaleX(0.5f);
         tvFinalResult.setScaleY(0.5f);
@@ -46,13 +44,11 @@ public class ResultActivity extends AppCompatActivity {
 
         btnBack.setOnClickListener(v -> finish());
 
-        // Настройка детектора жестов (на 9-10 баллов)
         gestureDetector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override
             public boolean onFling(MotionEvent e1, @NonNull MotionEvent e2, float velocityX, float velocityY) {
                 if (e1 != null) {
                     float diffX = e2.getX() - e1.getX();
-                    // Свайп слева направо (возврат назад)
                     if (diffX > 150 && Math.abs(velocityX) > 150) {
                         Toast.makeText(ResultActivity.this, "Жест: возврат назад", Toast.LENGTH_SHORT).show();
                         finish();
@@ -64,7 +60,6 @@ public class ResultActivity extends AppCompatActivity {
 
             @Override
             public boolean onDoubleTap(@NonNull MotionEvent e) {
-                // Двойной тап по экрану запускает анимацию вращения иконки
                 ivIcon.animate().rotationBy(360f).setDuration(500).start();
                 Toast.makeText(ResultActivity.this, "Жест: двойное нажатие!", Toast.LENGTH_SHORT).show();
                 return true;
@@ -72,7 +67,6 @@ public class ResultActivity extends AppCompatActivity {
         });
     }
 
-    // Передаём касания экрана в детектор жестов
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         if (gestureDetector.onTouchEvent(event)) {

@@ -38,7 +38,6 @@ public class MainActivity extends AppCompatActivity {
         Button btnCalculate = findViewById(R.id.btnCalculate);
         Spinner spinnerPresets = findViewById(R.id.spinnerPresets);
 
-        // Настройка выпадающего списка (ComboBox)
         String[] presets = {
                 "Свой ввод",
                 "Пример 1: a=2, b=3, x=1.57",
@@ -66,7 +65,6 @@ public class MainActivity extends AppCompatActivity {
             public void onNothingSelected(AdapterView<?> parent) {}
         });
 
-        // Обработка нажатия на кнопку
         btnCalculate.setOnClickListener(v -> calculateAndNavigate());
     }
 
@@ -87,17 +85,14 @@ public class MainActivity extends AppCompatActivity {
             double b = Double.parseDouble(strB);
             double x = Double.parseDouble(strX);
 
-            // Проверка на 0 и отрицательные числа (требование задания)
             if (a <= 0 || b <= 0) {
                 showError("Недопустимый ввод: параметры a и b должны быть строго больше 0!");
                 return;
             }
 
-            // Вычисление sin(x) с учётом RadioButton
             double angle = rbDegrees.isChecked() ? Math.toRadians(x) : x;
             double y = a * b + x * Math.sin(angle);
 
-            // Форматирование с учётом CheckBox
             String formattedResult;
             if (cbRound.isChecked()) {
                 formattedResult = String.format(Locale.US, "%.2f", y);
@@ -105,7 +100,6 @@ public class MainActivity extends AppCompatActivity {
                 formattedResult = String.valueOf(y);
             }
 
-            // Переход на вторую Activity
             Intent intent = new Intent(MainActivity.this, ResultActivity.class);
             intent.putExtra("RESULT_Y", formattedResult);
             intent.putExtra("FORMULA_DETAILS", String.format(Locale.US, "a=%.2f, b=%.2f, x=%.2f", a, b, x));
